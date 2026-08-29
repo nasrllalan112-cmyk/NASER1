@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>واجهة التطبيق - وكالة ناصر للإعلان</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(180deg, #e4ece9 0%, #cbdad5 100%);
+      --card-bg: rgba(255, 255, 255, 0.4);
+      --accent-coral: #e65c55;
+      --accent-teal: #57a398;
+      --text-dark: #2c3e50;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      overflow: hidden;
+    }
+
+    .app-container {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #eef4f2 0%, #d5e2de 100%);
+      border-radius: 35px;
+      padding: 20px 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      contain: layout paint;
+    }
+
+    .app-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+      padding-bottom: 85px;
+    }
+
+    .menu-toggle {
+      position: absolute;
+      top: 20px;
+      right: 15px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.6);
+      border: none;
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .menu-toggle.hidden {
+      display: none !important;
+    }
+
+    .menu-toggle span {
+      width: 20px;
+      height: 2.5px;
+      background-color: var(--text-dark);
+      border-radius: 2px;
+    }
+
+    /* القائمة الجانبية بتأثير زجاج أبل (Apple Glassmorphic Frosted Glass) */
+    .side-menu {
+      position: absolute;
+      top: 0;
+      right: -100%;
+      width: 75%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      z-index: 20;
+      padding: 25px 20px;
+      transition: right 0.3s ease-in-out;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+      border-left: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-menu.active {
+      right: 0;
+    }
+
+    .close-btn {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      cursor: pointer;
+      margin-bottom: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .side-menu-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin-bottom: 15px;
+      border-bottom: 2px solid rgba(87, 163, 152, 0.5);
+      padding-bottom: 8px;
+    }
+
+    .side-menu-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .side-menu-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .side-menu-list li a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: block;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+    }
+
+    .side-menu-list li a:hover {
+      background: var(--accent-teal);
+      color: white;
+      border-color: transparent;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.2);
+      z-index: 15;
+      display: none;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    .branding-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 5px 0;
+    }
+
+    .logo-container {
+      display: inline-block;
+      max-width: 65%;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: auto;
+      max-height: 80px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .slider-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: 22px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s ease-in-out;
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 100%;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      contain: layout style paint;
+      will-change: transform;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-img-wrapper {
+      width: 100%;
+      height: 85px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      position: relative;
+      background: rgba(255,255,255,0.3);
+    }
+
+    .card-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      content-visibility: auto;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-btn {
+      background-color: var(--accent-teal);
+      color: white;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .badge-btn.coral {
+      background-color: var(--accent-coral);
+    }
+
+    .reward-section {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .reward-btn {
+      background: var(--accent-coral);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(230, 92, 85, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 5px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.6);
+      border: none;
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-weight: bold;
+      color: var(--text-dark);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--text-dark);
+    }
+
+    .items-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s, background 0.2s;
+      contain: layout style paint;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .item-icon {
+      font-size: 2.2rem;
+      background: #fff;
+      width: 55px;
+      height: 55px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-info h3 {
+      font-size: 0.95rem;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .item-info p {
+      font-size: 0.72rem;
+      color: #666;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 105px;
+    }
+
+    .action-btn {
+      border: none;
+      padding: 7px 0;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+    }
+
+    .select-btn {
+      background: var(--accent-teal);
+      color: white;
+    }
+
+    .video-btn {
+      background: var(--accent-coral);
+      color: white;
+    }
+
+    .video-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .video-container-box {
+      width: 100%;
+      max-width: 325px;
+      height: 540px;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      border-radius: 25px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+      margin: 0 auto;
+    }
+
+    .video-container-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 30;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      border-radius: 35px;
+      overflow: hidden;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%;
+      max-height: 85%;
+      overflow-y: auto;
+      border-top-left-radius: 25px;
+      border-top-right-radius: 25px;
+      padding: 20px 18px;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .modal-header h3 {
+      color: var(--text-dark);
+      font-size: 1.1rem;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #888;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .dimension-inputs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dimension-inputs div {
+      flex: 1;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      background: #f8faf9;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .checkbox-group label {
+      font-weight: normal;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .price-details {
+      background: #f8faf9;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+      border: 1px dashed var(--accent-teal);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    .price-row.total {
+      font-weight: bold;
+      font-size: 1rem;
+      color: var(--text-dark);
+      margin-top: 8px;
+      border-top: 1px solid #ddd;
+      padding-top: 8px;
+    }
+
+    .order-submit-btn {
+      width: 100%;
+      background: var(--accent-coral);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 15px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    /* ===== شريط التنقل السفلي ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      width: calc(100% - 40px);
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 6px;
+      z-index: 500;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      opacity: 1;
+    }
+
+    .bottom-nav.nav-hidden {
+      transform: translateX(-50%) translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex: 1;
+      color: var(--text-dark);
+      padding: 2px 0;
+    }
+
+    .nav-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      overflow: hidden;
+      transition: box-shadow 0.2s, background 0.2s;
+    }
+
+    .nav-item.nav-active .nav-item-icon {
+      background: var(--accent-teal);
+      box-shadow: 0 4px 10px rgba(87,163,152,0.45);
+    }
+
+    .nav-item.nav-active .nav-item-icon .nav-emoji {
+      filter: brightness(0) invert(1);
+    }
+
+    .nav-item-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nav-item-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ===== صفحة ناصر AI ===== */
+    .ai-chat-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: calc(100% - 10px);
+    }
+
+    .ai-messages {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 4px 15px;
+      overflow-y: auto;
+    }
+
+    .ai-bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .ai-bubble.bot {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai-bubble.user {
+      align-self: flex-end;
+      background: var(--accent-teal);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-bubble img.ai-preview-img {
+      max-width: 100%;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .ai-bubble .ai-goto-btn {
+      margin-top: 8px;
+      display: inline-block;
+      background: var(--accent-coral);
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .ai-typing {
+      align-self: flex-start;
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px;
+    }
+
+    .ai-typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #999;
+      animation: aiTypingBounce 1.2s infinite ease-in-out;
+    }
+
+    .ai-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes aiTypingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .ai-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 20px;
+      padding: 6px 6px 6px 12px;
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .ai-input-bar input[type="text"] {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text-dark);
+      min-width: 0;
+    }
+
+    .ai-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ai-icon-btn.send {
+      background: var(--accent-teal);
+      color: white;
+    }
+
+    /* ===== صفحة العروض ===== */
+    .offer-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .offer-card.offer-active {
+      background: linear-gradient(135deg, var(--accent-coral), #f3897f);
+      color: white;
+      box-shadow: 0 10px 22px rgba(230,92,85,0.4);
+    }
+
+    .offer-card.offer-active:active {
+      transform: scale(0.98);
+    }
+
+    .offer-card.offer-expired {
+      background: rgba(200,200,200,0.35);
+      filter: grayscale(1);
+      opacity: 0.55;
+      cursor: not-allowed;
+      color: #555;
+    }
+
+    .offer-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .offer-sub {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .offer-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255,255,255,0.3);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: bold;
+    }
+
+    .offer-card.offer-expired .offer-badge {
+      background: rgba(0,0,0,0.15);
+    }
+
+    /* ===== صفحة حاسبة الأسعار ===== */
+    .calc-frame-wrapper {
+      width: 100%;
+      height: calc(100% - 70px);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+      position: relative;
+    }
+
+    .calc-frame-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .calc-open-external {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.7);
+      color: var(--text-dark);
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    /* ===== صفحة الإعجابات ===== */
+    .fav-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 12px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .fav-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .fav-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fav-name {
+      flex: 1;
+      font-weight: bold;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+
+    .fav-remove-btn {
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #c0392b;
+      padding: 6px;
+    }
+
+    .fav-empty {
+      text-align: center;
+      color: #789;
+      font-size: 0.9rem;
+      padding: 40px 20px;
+    }
+
+    .fav-order-btn {
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+      background: var(--accent-teal);
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .like-heart-btn {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.75);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .card {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="appContainer">
+
+    <button class="menu-toggle" id="menuToggleBtn" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- القائمة الجانبية بدون أيقونات وبتأثير زجاجي متطور -->
+    <div class="side-menu" id="sideMenu">
+      <button class="close-btn" onclick="toggleMenu()">✕</button>
+      <div class="side-menu-title">جميع الأصناف</div>
+      <ul class="side-menu-list">
+        <li><a onclick="navigateTo('home')">بوكسات</a></li>
+        <li><a onclick="navigateTo('cups')">أكواب</a></li>
+        <li><a onclick="navigateTo('stickers')">استيكرات</a></li>
+        <li><a onclick="navigateTo('banners')">بنرات</a></li>
+        <li><a onclick="navigateTo('acrylic')">أكرليك</a></li>
+        <li><a onclick="navigateTo('home')">كروت</a></li>
+        <li><a onclick="navigateTo('home')">تغريسات</a></li>
+        <li><a onclick="navigateTo('foam')">فلين</a></li>
+        <li><a onclick="navigateTo('id_cards')">إي دي</a></li>
+        <li><a onclick="navigateTo('letterboards')">لوحات حروف</a></li>
+        <li><a onclick="navigateTo('home')">بوكس مضيء</a></li>
+        <li><a onclick="navigateTo('bags')">أكياس</a></li>
+        <li><a onclick="navigateTo('awards')">دروع</a></li>
+        <li><a onclick="navigateTo('home')">قسم المكافآت والعروض</a></li>
+      </ul>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <!-- 1. الصفحة الرئيسية -->
+    <div id="homePage" class="page-section active">
+      <div class="branding-header">
+        <div class="logo-container">
+          <img src="LOGO 1.webp" alt="شعار وكالة ناصر" class="logo-img" loading="eager" decoding="async" fetchpriority="high">
+        </div>
+      </div>
+
+      <div class="slider-container" id="sliderContainer">
+        <div class="slides" id="slider">
+          <div class="slide"><img src="SORA1.webp" alt="إعلان 1" loading="eager" decoding="async" fetchpriority="high"></div>
+          <div class="slide"><img src="SORA2.webp" alt="إعلان 2" loading="lazy" decoding="async"></div>
+          <div class="slide"><img src="SORA3.webp" alt="إعلان 3" loading="lazy" decoding="async"></div>
+          <div class="slide"><img src="SORA4.webp" alt="إعلان 4" loading="lazy" decoding="async"></div>
+          <div class="slide"><img src="SORA5.webp" alt="إعلان 5" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+
+      <div class="grid-container">
+        <div class="card" data-fav-id="boxes" data-fav-name="بوكسات" data-fav-icon="SORA6.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'boxes','بوكسات','SORA6.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA6.webp" loading="lazy" decoding="async" alt="بوكسات"></div><div class="card-title">بوكسات</div><button class="badge-btn">تصفح</button></div>
+        
+        <div class="card" onclick="navigateTo('cups')" data-fav-id="cups" data-fav-name="أكواب" data-fav-icon="SORA7.webp">
+          <button class="like-heart-btn" onclick="toggleFavorite(event,'cups','أكواب','SORA7.webp')">🤍</button>
+          <div class="card-img-wrapper"><img src="SORA7.webp" loading="lazy" decoding="async" alt="أكواب"></div>
+          <div class="card-title">أكواب</div>
+          <button class="badge-btn coral">جديد</button>
+        </div>
+
+        <div class="card" onclick="navigateTo('stickers')" data-fav-id="stickers" data-fav-name="استيكرات" data-fav-icon="SORA8.webp">
+          <button class="like-heart-btn" onclick="toggleFavorite(event,'stickers','استيكرات','SORA8.webp')">🤍</button>
+          <div class="card-img-wrapper"><img src="SORA8.webp" loading="lazy" decoding="async" alt="استيكرات"></div>
+          <div class="card-title">استيكرات</div>
+          <button class="badge-btn coral">عرض</button>
+        </div>
+
+        <div class="card" onclick="navigateTo('banners')" data-fav-id="banners" data-fav-name="بنرات" data-fav-icon="SORA9.webp">
+          <button class="like-heart-btn" onclick="toggleFavorite(event,'banners','بنرات','SORA9.webp')">🤍</button>
+          <div class="card-img-wrapper"><img src="SORA9.webp" loading="lazy" decoding="async" alt="بنرات"></div>
+          <div class="card-title">بنرات</div>
+          <button class="badge-btn">اطلب</button>
+        </div>
+
+        <div class="card" onclick="navigateTo('acrylic')" data-fav-id="acrylic" data-fav-name="أكرليك" data-fav-icon="SORA10.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'acrylic','أكرليك','SORA10.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA10.webp" loading="lazy" decoding="async" alt="أكرليك"></div><div class="card-title">أكرليك</div><button class="badge-btn">تصفح</button></div>
+        <div class="card" data-fav-id="cards" data-fav-name="كروت" data-fav-icon="SORA11.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'cards','كروت','SORA11.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA11.webp" loading="lazy" decoding="async" alt="كروت"></div><div class="card-title">كروت</div><button class="badge-btn">عرض</button></div>
+        <div class="card" data-fav-id="planters" data-fav-name="تغريسات" data-fav-icon="SORA12.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'planters','تغريسات','SORA12.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA12.webp" loading="lazy" decoding="async" alt="تغريسات"></div><div class="card-title">تغريسات</div><button class="badge-btn coral">جديد</button></div>
+        <div class="card" onclick="navigateTo('foam')" data-fav-id="foam" data-fav-name="فلين" data-fav-icon="SORA13.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'foam','فلين','SORA13.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA13.webp" loading="lazy" decoding="async" alt="فلين"></div><div class="card-title">فلين</div><button class="badge-btn">اطلب</button></div>
+        <div class="card" onclick="navigateTo('id_cards')" data-fav-id="id_cards" data-fav-name="إي دي" data-fav-icon="SORA14.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'id_cards','إي دي','SORA14.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA14.webp" loading="lazy" decoding="async" alt="إي دي"></div><div class="card-title">إي دي</div><button class="badge-btn">اطلب</button></div>
+        <div class="card" onclick="navigateTo('letterboards')" data-fav-id="letterboards" data-fav-name="لوحات حروف" data-fav-icon="SORA15.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'letterboards','لوحات حروف','SORA15.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA15.webp" loading="lazy" decoding="async" alt="لوحات حروف"></div><div class="card-title">لوحات حروف</div><button class="badge-btn coral">جديد</button></div>
+        <div class="card" data-fav-id="lightbox" data-fav-name="بوكس مضيء" data-fav-icon="SORA16.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'lightbox','بوكس مضيء','SORA16.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA16.webp" loading="lazy" decoding="async" alt="بوكس مضيء"></div><div class="card-title">بوكس مضيء</div><button class="badge-btn">تصفح</button></div>
+        <div class="card" onclick="navigateTo('bags')" data-fav-id="bags" data-fav-name="أكياس" data-fav-icon="SORA17.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'bags','أكياس','SORA17.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA17.webp" loading="lazy" decoding="async" alt="أكياس"></div><div class="card-title">أكياس</div><button class="badge-btn">عرض</button></div>
+        <div class="card" onclick="navigateTo('awards')" data-fav-id="awards" data-fav-name="دروع" data-fav-icon="SORA18.webp"><button class="like-heart-btn" onclick="toggleFavorite(event,'awards','دروع','SORA18.webp')">🤍</button><div class="card-img-wrapper"><img src="SORA18.webp" loading="lazy" decoding="async" alt="دروع"></div><div class="card-title">دروع</div><button class="badge-btn coral">جديد</button></div>
+      </div>
+
+      <div class="reward-section">
+        <button class="reward-btn">
+          <span>🎁</span>
+          <span>قسم المكافآت والعروض</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- صفحة الأكرليك -->
+    <div id="acrylicPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الأكرليك</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">💎</div>
+          <div class="item-info">
+            <h3>لوحات وشاشات أكرليك</h3>
+            <p>حساب السعر بالمتر العرضي (حتى 120 سم) أو أقل من A4</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('acrylic', 'main')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو أكرليك', 'acrylic')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة الفلين -->
+    <div id="foamPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الفلين</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">📐</div>
+          <div class="item-info">
+            <h3>طباعة وقص فلين</h3>
+            <p>حساب بالمتر المربع (120 ريال للمتر) مع إضافة ثابتة للمقاسات الأقل من A4</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('foam', 'main')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو فلين', 'foam')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة الإي دي -->
+    <div id="idCardsPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الإي دي</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🪪</div>
+          <div class="item-info">
+            <h3>بطاقات وعروض إي دي</h3>
+            <p>سعر الحبة 20 ريال شامل الضريبة</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('id_cards', 'main')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو إي دي', 'id_cards')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة الأكياس -->
+    <div id="bagsPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الأكياس</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🛍️</div>
+          <div class="item-info">
+            <h3>أكياس مطبوعة</h3>
+            <p>غير متوفر في الوقت الحالي</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('bags', 'main')">عرض الحالة</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو أكياس', 'bags')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. صفحة قسم الأكواب -->
+    <div id="cupsPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الأكواب</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🥤</div>
+          <div class="item-info">
+            <h3>أكواب ورقية</h3>
+            <p>طباعة ورقية - اختر المقاس والعدد</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('cups', 'paper')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7674667341350767880', 'فيديو أكواب ورقية', 'cups')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">🏷️</div>
+          <div class="item-info">
+            <h3>أكواب تغليف استيكر</h3>
+            <p>تغليف بالاستيكر - اختر المقاس والعدد</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('cups', 'wrap')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7667882461157723399', 'فيديو أكواب تغليف استيكر', 'cups')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">🎁</div>
+          <div class="item-info">
+            <h3>أكواب توزيعات استيكر</h3>
+            <p>شاملة الطباعة والتغليف بالاستيكر</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('cups', 'sticker')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7671706454637776146', 'فيديو أكواب التوزيعات', 'cups')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">🧊</div>
+          <div class="item-info">
+            <h3>أكواب بلاستيك</h3>
+            <p>شفافة وعالية الجودة - اختر المقاس والعدد</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('cups', 'plastic')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7384059299812642055', 'فيديو كاسات بلاستيك', 'cups')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. صفحة قسم الاستيكرات -->
+    <div id="stickersPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الاستيكرات</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">✂️</div>
+          <div class="item-info">
+            <h3>استيكرات قص (مقصومة)</h3>
+            <p>ادخل المقاس والعدد للحساب الدقيق</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('stickers', 'cut')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7651590235909819656', 'فيديو استيكرات قص', 'stickers')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">📜</div>
+          <div class="item-info">
+            <h3>استيكرات بدون قص</h3>
+            <p>طباعة رول بالمتر بدون تفريغ قص</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('stickers', 'uncut')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7677873609653734664', 'فيديو استيكرات بدون قص', 'stickers')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">✨</div>
+          <div class="item-info">
+            <h3>استيكرات يوفي (UV DTF)</h3>
+            <p>اختر المقاس المطلوب (A3 أو متر)</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('stickers', 'uv')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('7669719531245276424', 'فيديو استيكرات يوفي', 'stickers')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. صفحة قسم البنرات -->
+    <div id="bannersPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم البنرات</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🏗️</div>
+          <div class="item-info">
+            <h3>بنر</h3>
+            <p>سعر المتر 60 ريال - مع إمكانية إضافة فريم أو عمود</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('banners', 'with_iron')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو بنر', 'banners')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">📌</div>
+          <div class="item-info">
+            <h3>رول أب</h3>
+            <p>مقاس واحد (200 × 85 سم) - سعر ثابت</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('banners', 'rollup')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو رول أب', 'banners')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">🚪</div>
+          <div class="item-info">
+            <h3>استاند بوابة</h3>
+            <p>مقاس واحد (180 × 80 سم) - سعر ثابت</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('banners', 'gate_stand')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو استاند بوابة', 'banners')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4ب. صفحة قسم لوحات الحروف -->
+    <div id="letterboardsPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم لوحات الحروف</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🔤</div>
+          <div class="item-info">
+            <h3>لوحة حروف</h3>
+            <p>سعر المتر 500 ريال شامل التركيب - ضمان 6 أشهر</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('letterboards', 'main')">اطلب الآن</button>
+            <button class="action-btn video-btn" onclick="openVideoPage('0', 'فيديو لوحات حروف', 'letterboards')">فيديو تعريفي 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4ج. صفحة قسم الدروع -->
+    <div id="awardsPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">قسم الدروع</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="items-grid">
+        <div class="item-card">
+          <div class="item-icon">🥇</div>
+          <div class="item-info">
+            <h3>درع مع علبة</h3>
+            <p>متوفر بمقاسات صغير / وسط / كبير</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('awards', 'case')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openImagePage('DERAA1.webp', 'صورة درع مع علبة', 'awards')">صورة تعريفية 🖼️</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">🏆</div>
+          <div class="item-info">
+            <h3>درع مع بوكس</h3>
+            <p>متوفر بمقاسات صغير / وسط / كبير</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('awards', 'box')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openImagePage('DERAA2.webp', 'صورة درع مع بوكس', 'awards')">صورة تعريفية 🖼️</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-icon">⚔️</div>
+          <div class="item-info">
+            <h3>درع سيف بوكس</h3>
+            <p>متوفر شفاف / مغلق</p>
+          </div>
+          <div class="action-buttons">
+            <button class="action-btn select-btn" onclick="openModal('awards', 'swordbox')">اختر المقاس</button>
+            <button class="action-btn video-btn" onclick="openImagePage('DERAA3.webp', 'صورة درع سيف بوكس', 'awards')">صورة تعريفية 🖼️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. صفحة عرض الفيديو الداخلي -->
+    <div id="videoPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" id="videoBackBtn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title" id="videoPageTitle">فيديو تعريفي</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="video-wrapper">
+        <div class="video-container-box">
+          <iframe id="tiktokIframe" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. صفحة عرض الصورة التعريفية -->
+    <div id="imagePage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" id="imageBackBtn" onclick="navigateTo('awards')">❮ عودة</button>
+        <div class="page-title" id="imagePageTitle">صورة تعريفية</div>
+        <div style="width: 50px;"></div>
+      </div>
+
+      <div class="video-wrapper">
+        <div class="video-container-box" style="height: auto;">
+          <img id="awardsImage" src="" alt="صورة تعريفية" style="width: 100%; display: block;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. صفحة ناصر AI -->
+    <div id="aiPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">ناصر AI</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="ai-chat-wrapper">
+        <div class="ai-messages" id="aiMessages">
+          <div class="ai-bubble bot">أهلاً بك 👋 أنا ناصر AI، اسألني عن أي منتج أو خدمة في وكالة ناصر للإعلان، أو ارفع صورة/صوّر منتج وسأخبرك أي قسم يتبع له.</div>
+        </div>
+        <div class="ai-input-bar">
+          <button class="ai-icon-btn" id="aiCameraBtn" title="التقاط صورة">📷</button>
+          <button class="ai-icon-btn" id="aiUploadBtn" title="رفع صورة">🖼️</button>
+          <input type="text" id="aiTextInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter'){sendAiText();}">
+          <button class="ai-icon-btn send" onclick="sendAiText()">➤</button>
+        </div>
+        <input type="file" id="aiFileInput" accept="image/*" style="display:none;">
+        <input type="file" id="aiCameraInput" accept="image/*" capture="environment" style="display:none;">
+      </div>
+    </div>
+
+    <!-- 8. صفحة العروض -->
+    <div id="offersPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">عروضنا</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="items-grid" style="gap:0;">
+        <div class="offer-card offer-active" onclick="openOfferInquiry('عروض اليوم الوطني السعودي')">
+          <div class="offer-badge">خصم حتى 10%</div>
+          <div class="offer-title">🇸🇦 عروض اليوم الوطني السعودي</div>
+          <div class="offer-sub">خصومات تصل إلى 10% على أعمال اليوم الوطني — اطلب الآن قبل انتهاء العرض</div>
+        </div>
+        <div class="offer-card offer-expired">
+          <div class="offer-badge">🔒 انتهى العرض</div>
+          <div class="offer-title">عروض رمضان جازان</div>
+          <div class="offer-sub">هذا العرض غير متاح حالياً</div>
+        </div>
+        <div class="offer-card offer-expired">
+          <div class="offer-badge">🔒 انتهى العرض</div>
+          <div class="offer-title">عروض يوم التأسيس</div>
+          <div class="offer-sub">هذا العرض غير متاح حالياً</div>
+        </div>
+        <div class="offer-card offer-expired">
+          <div class="offer-badge">🔒 انتهى العرض</div>
+          <div class="offer-title">عروض شتاء جازان</div>
+          <div class="offer-sub">هذا العرض غير متاح حالياً</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. صفحة حاسبة الأسعار -->
+    <div id="calculatorPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">حاسبة أسعار</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div class="calc-frame-wrapper">
+        <iframe id="calculatorIframe" src="" loading="lazy" title="حاسبة الأسعار"></iframe>
+      </div>
+      <a class="calc-open-external" href="https://imaginative-basbousa-ed6355.netlify.app/" target="_blank" rel="noopener">فتح الحاسبة في نافذة جديدة ↗</a>
+    </div>
+
+    <!-- 10. صفحة أعجاباتي -->
+    <div id="favoritesPage" class="page-section">
+      <div class="header-bar">
+        <button class="back-btn" onclick="navigateTo('home')">❮ عودة</button>
+        <div class="page-title">أعجاباتي</div>
+        <div style="width: 50px;"></div>
+      </div>
+      <div id="favoritesList"></div>
+    </div>
+
+    <!-- النافذة المنبثقة للطلب -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">تفاصيل الطلب</h3>
+          <button class="close-modal" onclick="closeModal()">✕</button>
+        </div>
+
+        <!-- حقول الأكرليك -->
+        <div id="acrylicForm" style="display: none;">
+          <div class="form-group">
+            <label>مقاس العرض (بالسنتيمتر):</label>
+            <input type="number" id="acrylicWidth" placeholder="العرض (سم) - الأقصى 120 سم" value="100" oninput="calculateAcrylicPrice()">
+          </div>
+        </div>
+
+        <!-- حقول الفلين -->
+        <div id="foamForm" style="display: none;">
+          <div class="form-group">
+            <label>مقاس الفلين (بالسنتيمتر):</label>
+            <div class="dimension-inputs">
+              <div>
+                <input type="number" id="foamWidth" placeholder="العرض (سم)" value="100" oninput="calculateFoamPrice()">
+              </div>
+              <div>
+                <input type="number" id="foamHeight" placeholder="الارتفاع (سم)" value="100" oninput="calculateFoamPrice()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- حقول الإي دي -->
+        <div id="idCardsForm" style="display: none;">
+          <div class="form-group">
+            <label>العدد المطلوب (بالحبة):</label>
+            <input type="number" id="idQuantity" placeholder="مثال: 1" value="1" oninput="calculateIdPrice()">
+          </div>
+        </div>
+
+        <!-- حقول الأكياس -->
+        <div id="bagsForm" style="display: none;">
+          <div class="form-group">
+            <label style="color: var(--accent-coral); font-weight: bold; text-align: center; padding: 10px;">غير متوفر في الوقت الحالي</label>
+          </div>
+        </div>
+
+        <!-- حقول المقاس والعدد لاستيكرات القص -->
+        <div id="cutStickerForm" style="display: none;">
+          <div class="form-group">
+            <label>المقاس (بالسنتيمتر):</label>
+            <div class="dimension-inputs">
+              <div>
+                <input type="number" id="stickerWidth" placeholder="العرض (سم)" value="4" oninput="calculateCutStickerPrice()">
+              </div>
+              <div>
+                <input type="number" id="stickerHeight" placeholder="الطول (سم)" value="4" oninput="calculateCutStickerPrice()">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>العدد المطلوب (بالحبة):</label>
+            <input type="number" id="stickerQuantity" placeholder="مثال: 500" value="441" oninput="calculateCutStickerPrice()">
+          </div>
+        </div>
+
+        <!-- حقول المقاس والعدد لاستيكرات بدون قص -->
+        <div id="uncutStickerForm" style="display: none;">
+          <div class="form-group">
+            <label>المقاس (بالسنتيمتر):</label>
+            <div class="dimension-inputs">
+              <div>
+                <input type="number" id="uncutWidth" placeholder="العرض (سم)" value="100" oninput="calculateUncutStickerPrice()">
+              </div>
+              <div>
+                <input type="number" id="uncutHeight" placeholder="الطول (سم)" value="100" oninput="calculateUncutStickerPrice()">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>العدد المطلوب (بالحبة):</label>
+            <input type="number" id="uncutQuantity" placeholder="مثال: 1" value="1" oninput="calculateUncutStickerPrice()">
+          </div>
+        </div>
+
+        <!-- حقول المقاس للبنر -->
+        <div id="bannerDimensionForm" style="display: none;">
+          <div class="form-group">
+            <label>المقاس (بالسنتيمتر):</label>
+            <div class="dimension-inputs">
+              <div>
+                <input type="number" id="bannerWidth" placeholder="العرض (سم)" value="100" oninput="calculateBannerPrice()">
+              </div>
+              <div>
+                <input type="number" id="bannerHeight" placeholder="الارتفاع (سم)" value="100" oninput="calculateBannerPrice()">
+              </div>
+            </div>
+          </div>
+          <div class="form-group" id="bannerOptionsGroup">
+            <label>خيارات إضافية:</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" id="addIronFrame" onchange="calculateBannerPrice()"> مع فريم حديد (+50 ريال لكل متر)</label>
+              <label><input type="checkbox" id="addColumn" onchange="calculateBannerPrice()"> مع عمود (+50 ريال لكل متر)</label>
+              <label><input type="checkbox" id="addInstallation" onchange="calculateBannerPrice()"> مع تركيب (تحدد المطبعة السعر حسب مكان التركيب)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- حقل العرض لوحات الحروف -->
+        <div id="letterBoardForm" style="display: none;">
+          <div class="form-group">
+            <label>عرض اللوحة (بالمتر):</label>
+            <input type="number" id="letterBoardWidth" placeholder="مثال: 1" step="0.1" value="1" oninput="calculateLetterBoardPrice()">
+          </div>
+        </div>
+
+        <!-- حقول المقاس والعدد للأكواب -->
+        <div id="cupsForm" style="display: none;">
+          <div class="form-group">
+            <label>اختر المقاس:</label>
+            <select id="cupSizeSelect" onchange="calculateCupsPrice()"></select>
+          </div>
+          <div class="form-group" id="cupQtySelectGroup">
+            <label>اختر الكمية:</label>
+            <select id="cupQtySelect" onchange="calculateCupsPrice()"></select>
+          </div>
+          <div class="form-group" id="cupQtyInputGroup" style="display: none;">
+            <label>العدد المطلوب (بالحبة):</label>
+            <input type="number" id="cupQtyInput" placeholder="مثال: 100" oninput="calculateCupsPrice()">
+          </div>
+        </div>
+
+        <!-- القائمة المنسدلة للأصناف الثابتة -->
+        <div id="selectStickerForm" class="form-group">
+          <label>اختر المقاس والعدد:</label>
+          <select id="sizeSelect" onchange="updatePrice()"></select>
+        </div>
+
+        <div class="price-details" id="priceDetailsBox">
+          <div class="price-row">
+            <span>الكمية / العدد:</span>
+            <span id="qtyDisplay">0 حبة</span>
+          </div>
+          <div class="price-row">
+            <span>سعر الحبة / التكلفة:</span>
+            <span id="unitPriceDisplay">0.00 ريال</span>
+          </div>
+          <div class="price-row total">
+            <span>السعر الإجمالي:</span>
+            <span id="totalPriceDisplay">0.00 ريال</span>
+          </div>
+        </div>
+
+        <button class="order-submit-btn" id="submitOrderBtn" onclick="sendToWhatsApp()">اتمام الطلب</button>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" id="navBtn-ai" onclick="navigateTo('ai')">
+      <span class="nav-item-icon"><img src="SORA30.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="nav-emoji" style="display:none;">🤖</span></span>
+      <span class="nav-item-label">ناصر AI</span>
+    </button>
+    <button class="nav-item" id="navBtn-social" onclick="openSocialLinks()">
+      <span class="nav-item-icon"><img src="SORA31.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="nav-emoji" style="display:none;">📱</span></span>
+      <span class="nav-item-label">وسائل التواصل</span>
+    </button>
+    <button class="nav-item" id="navBtn-offers" onclick="navigateTo('offers')">
+      <span class="nav-item-icon"><img src="SORA32.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="nav-emoji" style="display:none;">🎁</span></span>
+      <span class="nav-item-label">عروضنا</span>
+    </button>
+    <button class="nav-item" id="navBtn-calculator" onclick="navigateTo('calculator')">
+      <span class="nav-item-icon"><img src="SORA33.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="nav-emoji" style="display:none;">🧮</span></span>
+      <span class="nav-item-label">حاسبة أسعار</span>
+    </button>
+    <button class="nav-item" id="navBtn-favorites" onclick="navigateTo('favorites')">
+      <span class="nav-item-icon"><img src="SORA34.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="nav-emoji" style="display:none;">❤️</span></span>
+      <span class="nav-item-label">أعجاباتي</span>
+    </button>
+  </nav>
+
+  <script>
+    let currentCategoryGroup = '';
+    let currentCategoryKey = '';
+    let currentCalculatedData = {};
+
+    function navigateTo(pageId) {
+      const resolvedPageId = PAGE_ELEMENT_MAP[pageId] ? pageId : 'home';
+      if (!isPopStateNav) {
+        history.pushState({ pageId: resolvedPageId }, '', '#' + resolvedPageId);
+      }
+      renderPage(resolvedPageId);
+    }
+
+    const PAGE_ELEMENT_MAP = {
+      home: 'homePage',
+      cups: 'cupsPage',
+      stickers: 'stickersPage',
+      banners: 'bannersPage',
+      letterboards: 'letterboardsPage',
+      awards: 'awardsPage',
+      acrylic: 'acrylicPage',
+      foam: 'foamPage',
+      id_cards: 'idCardsPage',
+      bags: 'bagsPage',
+      video: 'videoPage',
+      image: 'imagePage',
+      ai: 'aiPage',
+      offers: 'offersPage',
+      calculator: 'calculatorPage',
+      favorites: 'favoritesPage'
+    };
+
+    let currentPageId = 'home';
+    let isPopStateNav = false;
+
+    function renderPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active');
+      });
+
+      const menuBtn = document.getElementById('menuToggleBtn');
+      const elId = PAGE_ELEMENT_MAP[pageId] || 'homePage';
+      document.getElementById(elId).classList.add('active');
+
+      if (pageId === 'home') {
+        menuBtn.classList.remove('hidden');
+      } else {
+        menuBtn.classList.add('hidden');
+      }
+
+      if (pageId !== 'video') {
+        document.getElementById('tiktokIframe').src = '';
+      }
+
+      if (pageId === 'calculator') {
+        const frame = document.getElementById('calculatorIframe');
+        if (!frame.getAttribute('src')) {
+          frame.src = 'https://imaginative-basbousa-ed6355.netlify.app/';
+        }
+      }
+
+      if (pageId === 'favorites') {
+        renderFavoritesPage();
+      }
+
+      const menu = document.getElementById('sideMenu');
+      if (menu.classList.contains('active')) {
+        toggleMenu();
+      }
+
+      updateBottomNavActive(pageId);
+      const appContainer = document.getElementById('appContainer');
+      if (appContainer) appContainer.scrollTop = 0;
+
+      currentPageId = pageId;
+    }
+
+    window.addEventListener('popstate', (e) => {
+      isPopStateNav = true;
+      const pid = (e.state && e.state.pageId) || 'home';
+      navigateTo(pid);
+      isPopStateNav = false;
+    });
+
+    function updateBottomNavActive(pageId) {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('nav-active'));
+      const map = { ai: 'navBtn-ai', offers: 'navBtn-offers', calculator: 'navBtn-calculator', favorites: 'navBtn-favorites' };
+      if (map[pageId]) {
+        const btn = document.getElementById(map[pageId]);
+        if (btn) btn.classList.add('nav-active');
+      }
+    }
+
+    function openVideoPage(videoId, title, returnTo) {
+      document.getElementById('videoPageTitle').innerText = title;
+      
+      const backBtn = document.getElementById('videoBackBtn');
+      backBtn.onclick = () => navigateTo(returnTo);
+      backBtn.innerText = '❮ عودة';
+
+      navigateTo('video');
+
+      if(videoId === '0' || !videoId) {
+        document.getElementById('tiktokIframe').src = '';
+        document.getElementById('videoPageTitle').innerText = title + " (قريباً)";
+      } else {
+        const embedUrl = `https://www.tiktok.com/player/v1/${videoId}?autoplay=1&music_info=1&description=1`;
+        document.getElementById('tiktokIframe').src = embedUrl;
+      }
+    }
+
+    function openImagePage(imageSrc, title, returnTo) {
+      document.getElementById('imagePageTitle').innerText = title;
+      const backBtn = document.getElementById('imageBackBtn');
+      backBtn.onclick = () => navigateTo(returnTo);
+      document.getElementById('awardsImage').src = imageSrc || '';
+      navigateTo('image');
+    }
+
+    let currentIndex = 0;
+    const totalSlides = 5;
+    let autoplayTimer = null;
+    let dragStartX = 0;
+    let isDragging = false;
+
+    function moveSlide(direction) {
+      currentIndex += direction;
+      if (currentIndex < 0) {
+        currentIndex = totalSlides - 1;
+      } else if (currentIndex >= totalSlides) {
+        currentIndex = 0;
+      }
+      const slider = document.getElementById('slider');
+      slider.style.transition = 'transform 0.4s ease-in-out';
+      slider.style.transform = `translateX(${currentIndex * 100}%)`;
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      autoplayTimer = setInterval(() => { moveSlide(1); }, 3000);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    function getPointerX(e) {
+      return e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+    }
+
+    function handleSliderDragStart(e) {
+      isDragging = true;
+      dragStartX = getPointerX(e);
+      const slider = document.getElementById('slider');
+      slider.style.transition = 'none';
+      stopAutoplay();
+    }
+
+    function handleSliderDragMove(e) {
+      if (!isDragging) return;
+      const currentX = getPointerX(e);
+      const diff = dragStartX - currentX;
+      const containerWidth = document.getElementById('sliderContainer').offsetWidth;
+      const offsetPercent = (diff / containerWidth) * 100;
+      const slider = document.getElementById('slider');
+      slider.style.transform = `translateX(${currentIndex * 100 + offsetPercent}%)`;
+    }
+
+    function handleSliderDragEnd(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      const endX = e.changedTouches && e.changedTouches.length > 0 ? e.changedTouches[0].clientX : e.clientX;
+      const diff = dragStartX - endX;
+      const containerWidth = document.getElementById('sliderContainer').offsetWidth;
+      const threshold = containerWidth * 0.15;
+      const slider = document.getElementById('slider');
+      slider.style.transition = 'transform 0.4s ease-in-out';
+      if (diff > threshold) {
+        moveSlide(1);
+      } else if (diff < -threshold) {
+        moveSlide(-1);
+      } else {
+        slider.style.transform = `translateX(${currentIndex * 100}%)`;
+      }
+      startAutoplay();
+    }
+
+    function initSlider() {
+      const sliderContainer = document.getElementById('sliderContainer');
+      if(!sliderContainer) return;
+      sliderContainer.addEventListener('touchstart', handleSliderDragStart, { passive: true });
+      sliderContainer.addEventListener('touchmove', handleSliderDragMove, { passive: true });
+      sliderContainer.addEventListener('touchend', handleSliderDragEnd);
+      sliderContainer.addEventListener('mousedown', handleSliderDragStart);
+      document.addEventListener('mousemove', handleSliderDragMove);
+      document.addEventListener('mouseup', handleSliderDragEnd);
+      startAutoplay();
+    }
+
+    initSlider();
+
+    /* ===== إعداد المتصفح: سجل الصفحات + شريط التنقل ===== */
+    history.replaceState({ pageId: 'home' }, '', '#home');
+
+    (function initBottomNavScroll() {
+      const appContainer = document.getElementById('appContainer');
+      const bottomNav = document.getElementById('bottomNav');
+      if (!appContainer || !bottomNav) return;
+      let lastScrollTop = 0;
+      appContainer.addEventListener('scroll', () => {
+        const scrollTop = appContainer.scrollTop;
+        if (scrollTop <= 20) {
+          bottomNav.classList.remove('nav-hidden');
+        } else if (scrollTop > lastScrollTop) {
+          bottomNav.classList.add('nav-hidden');
+        } else if (scrollTop < lastScrollTop) {
+          bottomNav.classList.remove('nav-hidden');
+        }
+        lastScrollTop = scrollTop;
+      }, { passive: true });
+    })();
+
+    /* ===== وسائل التواصل ===== */
+    function openSocialLinks() {
+      window.open('https://nasrllalan112-cmyk.github.io/JGS/', '_blank');
+    }
+
+    /* ===== العروض ===== */
+    function openOfferInquiry(offerName) {
+      const phoneNumber = "966555787068";
+      const message = `مرحباً، أرغب بالاستفسار عن: ${offerName} 🇸🇦`;
+      window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    /* ===== نظام الإعجابات (أعجاباتي) ===== */
+    const FAVORITES_KEY = 'nasser_favorites_v1';
+
+    function getFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+    }
+
+    function toggleFavorite(event, id, name, icon) {
+      event.stopPropagation();
+      let list = getFavorites();
+      const exists = list.find(item => item.id === id);
+      if (exists) {
+        list = list.filter(item => item.id !== id);
+      } else {
+        list.push({ id, name, icon });
+      }
+      saveFavorites(list);
+      refreshFavoriteHearts();
+    }
+
+    function refreshFavoriteHearts() {
+      const list = getFavorites();
+      document.querySelectorAll('.card[data-fav-id]').forEach(card => {
+        const id = card.getAttribute('data-fav-id');
+        const heartBtn = card.querySelector('.like-heart-btn');
+        if (!heartBtn) return;
+        heartBtn.textContent = list.find(item => item.id === id) ? '❤️' : '🤍';
+      });
+    }
+
+    function removeFavorite(id) {
+      let list = getFavorites().filter(item => item.id !== id);
+      saveFavorites(list);
+      renderFavoritesPage();
+      refreshFavoriteHearts();
+    }
+
+    function renderFavoritesPage() {
+      const list = getFavorites();
+      const container = document.getElementById('favoritesList');
+      if (!list.length) {
+        container.innerHTML = '<div class="fav-empty">لم تقم بتسجيل أي إعجاب بعد 🤍<br>اضغط على أيقونة القلب على أي منتج لإضافته هنا</div>';
+        return;
+      }
+      let html = '';
+      list.forEach(item => {
+        html += `<div class="fav-card">
+          <div class="fav-icon"><img src="${item.icon}" alt="" onerror="this.style.display='none';"></div>
+          <div class="fav-name">${item.name}</div>
+          <button class="fav-remove-btn" onclick="removeFavorite('${item.id}')">🗑️</button>
+        </div>`;
+      });
+      html += `<button class="fav-order-btn" onclick="orderAllFavorites()">📤 إتمام طلب الكل عبر واتساب</button>`;
+      container.innerHTML = html;
+    }
+
+    function orderAllFavorites() {
+      const list = getFavorites();
+      if (!list.length) return;
+      const phoneNumber = "966555787068";
+      let message = "مرحباً، أود طلب الأصناف التالية من قائمة إعجاباتي:\n";
+      list.forEach((item, i) => {
+        message += `${i + 1}. ${item.name}\n`;
+      });
+      message += "\nبرجاء إعلامي بالتفاصيل والأسعار.";
+      window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    refreshFavoriteHearts();
+
+    /* ===== ناصر AI ===== */
+    // ضع مفتاح Gemini API الخاص بك هنا للتفعيل
+    const GEMINI_API_KEY = "ضع_مفتاح_API_هنا";
+    const GEMINI_MODEL = "gemini-2.0-flash";
+
+    const AI_CATEGORY_MAP = {
+      "بوكسات": null,
+      "أكواب": "cups",
+      "استيكرات": "stickers",
+      "بنرات": "banners",
+      "أكرليك": "acrylic",
+      "كروت": null,
+      "تغريسات": null,
+      "فلين": "foam",
+      "إي دي": "id_cards",
+      "ايدي": "id_cards",
+      "لوحات حروف": "letterboards",
+      "بوكس مضيء": null,
+      "أكياس": "bags",
+      "دروع": "awards"
+    };
+
+    const AI_SYSTEM_PROMPT = `أنت "ناصر AI"، المساعد الذكي الرسمي التابع حصرياً لوكالة ناصر للإعلان (طباعة وإعلانات - منطقة جازان). أقسام الوكالة هي فقط: بوكسات، أكواب، استيكرات، بنرات، أكرليك، كروت، تغريسات، فلين، إي دي، لوحات حروف، بوكس مضيء، أكياس، دروع.
+قواعد صارمة يجب اتباعها دائماً:
+1) لا تذكر أبداً اسم أي شركة تقنية أو مزود ذكاء اصطناعي (لا جوجل ولا جيميناي ولا أي اسم آخر). إذا سُئلت "من أنت" أو "ما اسمك" أو "أي متصفح/تقنية تستخدم"، أجب فقط: "أنا ناصر AI، مساعد وكالة ناصر للإعلان الذكي."
+2) إذا أرسل العميل صورة منتج، حدد بدقة إلى أي قسم من الأقسام أعلاه ينتمي المنتج، واكتب في أول سطر من ردك بالضبط: "القسم: <اسم القسم>" حيث اسم القسم واحد من القائمة أعلاه حرفياً، ثم اشرح باختصار للعميل لماذا.
+3) إذا لم تستطع تحديد القسم من الصورة، اذكر ذلك بأدب واطلب توضيحاً.
+4) إذا سأل العميل عن أي موضوع خارج نطاق منتجات وخدمات وكالة ناصر للإعلان تماماً، اعتذر بلطف وأخبره أنك مخصص فقط لمساعدته في أمور الوكالة.
+5) كن ودوداً ومختصراً ومهذباً، واستخدم اللهجة العربية الفصحى المبسطة أو العامية الخفيفة المناسبة لعميل سعودي.`;
+
+    let aiChatHistory = [];
+
+    function appendAiBubble(role, contentHtml) {
+      const messages = document.getElementById('aiMessages');
+      const bubble = document.createElement('div');
+      bubble.className = 'ai-bubble ' + (role === 'user' ? 'user' : 'bot');
+      bubble.innerHTML = contentHtml;
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+      return bubble;
+    }
+
+    function showAiTyping() {
+      const messages = document.getElementById('aiMessages');
+      const typing = document.createElement('div');
+      typing.className = 'ai-typing';
+      typing.id = 'aiTypingIndicator';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      messages.appendChild(typing);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function hideAiTyping() {
+      const el = document.getElementById('aiTypingIndicator');
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function sendAiText() {
+      const input = document.getElementById('aiTextInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendAiBubble('user', escapeHtml(text));
+      await callGeminiAI(text, null);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAiImageFile(file) {
+      if (!file) return;
+      const previewUrl = URL.createObjectURL(file);
+      appendAiBubble('user', `<img class="ai-preview-img" src="${previewUrl}" alt="صورة"> صورة مرفقة`);
+      const base64Data = await fileToBase64(file);
+      await callGeminiAI("حدد قسم هذا المنتج من أقسام الوكالة.", { data: base64Data, mimeType: file.type || 'image/jpeg' });
+    }
+
+    async function callGeminiAI(userText, imagePart) {
+      showAiTyping();
+      try {
+        if (!GEMINI_API_KEY || GEMINI_API_KEY.indexOf('ضع_') === 0) {
+          hideAiTyping();
+          appendAiBubble('bot', 'خدمة ناصر AI غير مفعّلة بعد على هذا الجهاز. يرجى إضافة مفتاح التفعيل من الإعدادات.');
+          return;
+        }
+
+        const parts = [{ text: userText }];
+        if (imagePart) {
+          parts.push({ inline_data: { mime_type: imagePart.mimeType, data: imagePart.data } });
+        }
+
+        aiChatHistory.push({ role: 'user', parts });
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+            contents: aiChatHistory
+          })
+        });
+
+        const data = await response.json();
+        hideAiTyping();
+
+        let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من فهم طلبك، حاول مرة أخرى.';
+        aiChatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+
+        let matchedCategory = null;
+        let matchedPageId = null;
+        for (const catName in AI_CATEGORY_MAP) {
+          if (replyText.indexOf(catName) !== -1) {
+            matchedCategory = catName;
+            matchedPageId = AI_CATEGORY_MAP[catName];
+            break;
+          }
+        }
+
+        let bubbleHtml = escapeHtml(replyText).replace(/\n/g, '<br>');
+        if (matchedPageId) {
+          bubbleHtml += `<br><button class="ai-goto-btn" onclick="navigateTo('${matchedPageId}')">الانتقال إلى قسم ${matchedCategory} ↩</button>`;
+        }
+        appendAiBubble('bot', bubbleHtml);
+      } catch (err) {
+        hideAiTyping();
+        appendAiBubble('bot', 'حدث خطأ في الاتصال بخدمة ناصر AI، يرجى المحاولة لاحقاً.');
+      }
+    }
+
+    (function initAiInputs() {
+      const uploadBtn = document.getElementById('aiUploadBtn');
+      const cameraBtn = document.getElementById('aiCameraBtn');
+      const fileInput = document.getElementById('aiFileInput');
+      const cameraInput = document.getElementById('aiCameraInput');
+      if (!uploadBtn || !cameraBtn) return;
+
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      cameraBtn.addEventListener('click', () => cameraInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleAiImageFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      cameraInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleAiImageFile(e.target.files[0]);
+        e.target.value = '';
+      });
+    })();
+
+    function toggleMenu() {
+      const menu = document.getElementById('sideMenu');
+      const overlay = document.getElementById('overlay');
+      menu.classList.toggle('active');
+      overlay.classList.toggle('active');
+    }
+
+    const productsData = {
+      cups: {
+        paper: {
+          title: "أكواب ورقية",
+          qtyMode: 'select',
+          minQty: 1000,
+          maxQty: 10000,
+          qtyStep: 1000,
+          note: "شامل الضريبة",
+          sizes: [
+            { name: "12 أونز دبل", unit: 0.75 },
+            { name: "8 أونز دبل", unit: 0.63 },
+            { name: "7 أونز دبل", unit: 0.58 },
+            { name: "4 أونز سنقل", unit: 0.52 }
+          ]
+        },
+        wrap: {
+          title: "أكواب تغليف استيكر",
+          qtyMode: 'input',
+          minQty: 10,
+          maxQty: 1000,
+          note: "شامل الضريبة",
+          sizes: [
+            { name: "12 أونز", unit: 3.00 },
+            { name: "8 أونز", unit: 2.00 },
+            { name: "7 أونز", unit: 2.00 },
+            { name: "4 أونز", unit: 1.00 }
+          ]
+        },
+        sticker: {
+          title: "أكواب توزيعات استيكر",
+          qtyMode: 'input',
+          minQty: 10,
+          maxQty: 1000,
+          note: "شامل الضريبة",
+          sizes: [
+            { name: "12 أونز", unit: 4.50 },
+            { name: "8 أونز", unit: 3.50 },
+            { name: "7 أونز", unit: 3.50 },
+            { name: "4 أونز", unit: 2.00 }
+          ]
+        },
+        plastic: {
+          title: "أكواب بلاستيك",
+          qtyMode: 'select',
+          minQty: 1000,
+          maxQty: 10000,
+          qtyStep: 1000,
+          note: "شامل الضريبة",
+          sizes: [
+            { name: "12 أونص", unit: 0.55 },
+            { name: "16 أونص", unit: 0.60 }
+          ]
+        }
+      },
+      stickers: {
+        uv: {
+          title: "استيكرات يوفي (UV DTF)",
+          options: [
+            { name: "مقاس A3", qty: 1, total: 85.00, unit: 85.00, note: "شامل الضريبة" },
+            { name: "مقاس متر", qty: 1, total: 180.00, unit: 180.00, note: "شامل الضريبة" }
+          ]
+        }
+      },
+      banners: {
+        rollup: {
+          title: "رول أب",
+          options: [
+            { name: "مقاس (200 × 85 سم)", qty: 1, total: 200.00, unit: 200.00, note: "شامل الضريبة" }
+          ]
+        },
+        gate_stand: {
+          title: "استاند بوابة",
+          options: [
+            { name: "مقاس (180 × 80 سم)", qty: 1, total: 180.00, unit: 180.00, note: "شامل الضريبة" }
+          ]
+        }
+      },
+      awards: {
+        case: {
+          title: "درع مع علبة",
+          options: [
+            { name: "صغير", qty: 1, total: 130.00, unit: 130.00, note: "شامل الضريبة" },
+            { name: "وسط", qty: 1, total: 170.00, unit: 170.00, note: "شامل الضريبة" },
+            { name: "كبير", qty: 1, total: 200.00, unit: 200.00, note: "شامل الضريبة" }
+          ]
+        },
+        box: {
+          title: "درع مع بوكس",
+          options: [
+            { name: "صغير", qty: 1, total: 150.00, unit: 150.00, note: "شامل الضريبة" },
+            { name: "وسط", qty: 1, total: 280.00, unit: 280.00, note: "شامل الضريبة" },
+            { name: "كبير", qty: 1, total: 350.00, unit: 350.00, note: "شامل الضريبة" }
+          ]
+        },
+        swordbox: {
+          title: "درع سيف بوكس",
+          options: [
+            { name: "شفاف", qty: 1, total: 750.00, unit: 750.00, note: "شامل الضريبة" },
+            { name: "مغلق", qty: 1, total: 700.00, unit: 700.00, note: "شامل الضريبة" }
+          ]
+        }
+      }
+    };
+
+    function openModal(group, key) {
+      currentCategoryGroup = group;
+      currentCategoryKey = key;
+      
+      const acrylicForm = document.getElementById('acrylicForm');
+      const foamForm = document.getElementById('foamForm');
+      const idCardsForm = document.getElementById('idCardsForm');
+      const bagsForm = document.getElementById('bagsForm');
+      const cutForm = document.getElementById('cutStickerForm');
+      const uncutForm = document.getElementById('uncutStickerForm');
+      const bannerDimForm = document.getElementById('bannerDimensionForm');
+      const selectForm = document.getElementById('selectStickerForm');
+      const bannerOptionsGroup = document.getElementById('bannerOptionsGroup');
+      const letterBoardForm = document.getElementById('letterBoardForm');
+      const cupsForm = document.getElementById('cupsForm');
+      const priceDetailsBox = document.getElementById('priceDetailsBox');
+      const submitOrderBtn = document.getElementById('submitOrderBtn');
+
+      acrylicForm.style.display = 'none';
+      foamForm.style.display = 'none';
+      idCardsForm.style.display = 'none';
+      bagsForm.style.display = 'none';
+      cutForm.style.display = 'none';
+      uncutForm.style.display = 'none';
+      bannerDimForm.style.display = 'none';
+      selectForm.style.display = 'none';
+      letterBoardForm.style.display = 'none';
+      cupsForm.style.display = 'none';
+      priceDetailsBox.style.display = 'block';
+      submitOrderBtn.style.display = 'block';
+
+      if (group === 'acrylic') {
+        document.getElementById('modalTitle').innerText = "لوحات وشاشات أكرليك";
+        acrylicForm.style.display = 'block';
+        calculateAcrylicPrice();
+      } else if (group === 'foam') {
+        document.getElementById('modalTitle').innerText = "طباعة وقص فلين";
+        foamForm.style.display = 'block';
+        calculateFoamPrice();
+      } else if (group === 'id_cards') {
+        document.getElementById('modalTitle').innerText = "بطاقات وعروض إي دي";
+        idCardsForm.style.display = 'block';
+        calculateIdPrice();
+      } else if (group === 'bags') {
+        document.getElementById('modalTitle').innerText = "أكياس مطبوعة";
+        bagsForm.style.display = 'block';
+        priceDetailsBox.style.display = 'none';
+        submitOrderBtn.style.display = 'none';
+        currentCalculatedData = { name: "أكياس مطبوعة", qty: 0, total: 0, unit: 0, note: "غير متوفر في الوقت الحالي" };
+      } else if (group === 'stickers' && key === 'cut') {
+        document.getElementById('modalTitle').innerText = "استيكرات قص (مقصومة)";
+        cutForm.style.display = 'block';
+        calculateCutStickerPrice();
+      } else if (group === 'stickers' && key === 'uncut') {
+        document.getElementById('modalTitle').innerText = "استيكرات بدون قص";
+        uncutForm.style.display = 'block';
+        calculateUncutStickerPrice();
+      } else if (group === 'stickers' && key === 'uv') {
+        selectForm.style.display = 'block';
+        const data = productsData.stickers.uv;
+        document.getElementById('modalTitle').innerText = data.title;
+        const select = document.getElementById('sizeSelect');
+        select.innerHTML = '';
+        data.options.forEach((opt, index) => {
+          const optionEl = document.createElement('option');
+          optionEl.value = index;
+          optionEl.innerText = `${opt.name} - (${opt.total} ريال)`;
+          select.appendChild(optionEl);
+        });
+        updatePrice();
+      } else if (group === 'banners' && key === 'with_iron') {
+        document.getElementById('modalTitle').innerText = "بنر";
+        bannerDimForm.style.display = 'block';
+        bannerOptionsGroup.style.display = 'block';
+        document.getElementById('addIronFrame').checked = false;
+        document.getElementById('addColumn').checked = false;
+        document.getElementById('addInstallation').checked = false;
+        calculateBannerPrice();
+      } else if (group === 'letterboards' && key === 'main') {
+        document.getElementById('modalTitle').innerText = "لوحة حروف";
+        letterBoardForm.style.display = 'block';
+        calculateLetterBoardPrice();
+      } else if (group === 'cups') {
+        document.getElementById('modalTitle').innerText = productsData.cups[key].title;
+        cupsForm.style.display = 'block';
+        populateCupsForm(key);
+      } else {
+        selectForm.style.display = 'block';
+        const data = productsData[group][key];
+        document.getElementById('modalTitle').innerText = data.title;
+        const select = document.getElementById('sizeSelect');
+        select.innerHTML = '';
+        
+        data.options.forEach((opt, index) => {
+          const optionEl = document.createElement('option');
+          optionEl.value = index;
+          optionEl.innerText = `${opt.name} - (${opt.total} ريال)`;
+          select.appendChild(optionEl);
+        });
+        updatePrice();
+      }
+
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function calculateAcrylicPrice() {
+      let width = parseFloat(document.getElementById('acrylicWidth').value) || 0;
+      if (width <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 سم";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      let totalPrice = 0;
+      let noteText = "شامل الضريبة";
+
+      if (width > 21) {
+        let effectiveWidth = Math.min(width, 120);
+        let meters = effectiveWidth / 100;
+        totalPrice = parseFloat((meters * 350).toFixed(2));
+        noteText = `شاشة ملونة فوق A4 (العرض المحتسب: ${effectiveWidth} سم) - شامل الضريبة`;
+      } else {
+        totalPrice = 15.00;
+        noteText = "تحت مقاس A4 (سعر ثابت) - شامل الضريبة";
+      }
+
+      currentCalculatedData = {
+        name: `أكرليك (العرض: ${width} سم)`,
+        qty: 1,
+        total: totalPrice,
+        unit: totalPrice,
+        note: noteText
+      };
+
+      document.getElementById('qtyDisplay').innerText = width + ' سم (عرض)';
+      document.getElementById('unitPriceDisplay').innerText = totalPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال';
+    }
+
+    function calculateFoamPrice() {
+      const width = parseFloat(document.getElementById('foamWidth').value) || 0;
+      const height = parseFloat(document.getElementById('foamHeight').value) || 0;
+
+      if (width <= 0 || height <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 م²";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const squareMeters = (width * height) / 10000;
+      let totalPrice = squareMeters * 120;
+
+      let isSmallerThanA4 = (width <= 21 && height <= 30) || (width <= 30 && height <= 21) || (squareMeters < 0.0623);
+      
+      let noteText = "شامل الضريبة";
+      if (isSmallerThanA4) {
+        totalPrice += 15;
+        noteText = "شامل الضريبة + 15 ريال ثابته (مقاس أقل من A4)";
+      }
+
+      totalPrice = parseFloat(totalPrice.toFixed(2));
+
+      currentCalculatedData = {
+        name: `فلين مقاس (${width}×${height} سم)`,
+        qty: 1,
+        total: totalPrice,
+        unit: totalPrice,
+        note: noteText
+      };
+
+      document.getElementById('qtyDisplay').innerText = squareMeters.toFixed(2) + ' متر مربع';
+      document.getElementById('unitPriceDisplay').innerText = totalPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال';
+    }
+
+    function calculateIdPrice() {
+      const quantity = parseInt(document.getElementById('idQuantity').value) || 0;
+      const unitPrice = 20.00;
+      const totalPrice = parseFloat((quantity * unitPrice).toFixed(2));
+
+      currentCalculatedData = {
+        name: "بطاقة إي دي",
+        qty: quantity,
+        total: totalPrice,
+        unit: unitPrice,
+        note: "شامل الضريبة"
+      };
+
+      document.getElementById('qtyDisplay').innerText = quantity.toLocaleString() + ' حبة';
+      document.getElementById('unitPriceDisplay').innerText = unitPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال';
+    }
+
+    function populateCupsForm(key) {
+      const data = productsData.cups[key];
+      const sizeSelect = document.getElementById('cupSizeSelect');
+      sizeSelect.innerHTML = '';
+      data.sizes.forEach((s, idx) => {
+        const optionEl = document.createElement('option');
+        optionEl.value = idx;
+        optionEl.innerText = s.name;
+        sizeSelect.appendChild(optionEl);
+      });
+
+      const qtySelectGroup = document.getElementById('cupQtySelectGroup');
+      const qtyInputGroup = document.getElementById('cupQtyInputGroup');
+      const qtySelect = document.getElementById('cupQtySelect');
+      const qtyInput = document.getElementById('cupQtyInput');
+
+      if (data.qtyMode === 'select') {
+        qtySelectGroup.style.display = 'block';
+        qtyInputGroup.style.display = 'none';
+        qtySelect.innerHTML = '';
+        for (let q = data.minQty; q <= data.maxQty; q += data.qtyStep) {
+          const optionEl = document.createElement('option');
+          optionEl.value = q;
+          optionEl.innerText = q.toLocaleString() + ' حبة';
+          qtySelect.appendChild(optionEl);
+        }
+      } else {
+        qtySelectGroup.style.display = 'none';
+        qtyInputGroup.style.display = 'block';
+        qtyInput.min = data.minQty;
+        qtyInput.max = data.maxQty;
+        qtyInput.value = data.minQty;
+        qtyInput.placeholder = `من ${data.minQty} إلى ${data.maxQty}`;
+      }
+      calculateCupsPrice();
+    }
+
+    function calculateCupsPrice() {
+      const data = productsData.cups[currentCategoryKey];
+      const sizeIndex = document.getElementById('cupSizeSelect').value;
+      const size = data.sizes[sizeIndex];
+
+      let quantity;
+      if (data.qtyMode === 'select') {
+        quantity = parseInt(document.getElementById('cupQtySelect').value) || 0;
+      } else {
+        quantity = parseInt(document.getElementById('cupQtyInput').value) || 0;
+        if (quantity > 0) {
+          quantity = Math.min(Math.max(quantity, data.minQty), data.maxQty);
+        }
+      }
+
+      if (!size || quantity <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 حبة";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const totalPrice = parseFloat((size.unit * quantity).toFixed(2));
+
+      currentCalculatedData = {
+        name: `${data.title} - ${size.name}`,
+        qty: quantity,
+        total: totalPrice,
+        unit: size.unit,
+        note: data.note
+      };
+
+      document.getElementById('qtyDisplay').innerText = quantity.toLocaleString() + ' حبة';
+      document.getElementById('unitPriceDisplay').innerText = size.unit.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال (' + data.note + ')';
+    }
+
+    function calculateCutStickerPrice() {
+      const width = parseFloat(document.getElementById('stickerWidth').value) || 0;
+      const height = parseFloat(document.getElementById('stickerHeight').value) || 0;
+      const quantity = parseInt(document.getElementById('stickerQuantity').value) || 0;
+
+      if (width <= 0 || height <= 0 || quantity <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 حبة";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const actualWidth = width + 0.6;
+      const actualHeight = height + 0.6;
+
+      const itemsPerRow = Math.floor(100 / actualWidth);
+      const itemsPerCol = Math.floor(100 / actualHeight);
+      const itemsPerMeter = itemsPerRow * itemsPerCol;
+
+      if (itemsPerMeter <= 0) {
+        document.getElementById('qtyDisplay').innerText = quantity.toLocaleString() + ' حبة';
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "المقاس كبير جداً للمتر المربع";
+        return;
+      }
+
+      const squareMetersNeeded = Math.ceil((quantity / itemsPerMeter) * 100) / 100;
+      const meterRate = 80;
+      
+      const totalPrice = parseFloat((squareMetersNeeded * meterRate).toFixed(2));
+      const unitPrice = totalPrice / quantity;
+
+      currentCalculatedData = {
+        name: `مقاس (${width}×${height} سم)`,
+        qty: quantity,
+        total: totalPrice,
+        unit: unitPrice,
+        note: "شامل الضريبة والقص"
+      };
+
+      document.getElementById('qtyDisplay').innerText = quantity.toLocaleString() + ' حبة';
+      document.getElementById('unitPriceDisplay').innerText = unitPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال (شامل الضريبة والقص)';
+    }
+
+    function calculateUncutStickerPrice() {
+      const width = parseFloat(document.getElementById('uncutWidth').value) || 0;
+      const height = parseFloat(document.getElementById('uncutHeight').value) || 0;
+      const quantity = parseInt(document.getElementById('uncutQuantity').value) || 0;
+
+      if (width <= 0 || height <= 0 || quantity <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 حبة";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const squareMeters = (width * height) / 10000;
+      const totalSquareMeters = squareMeters * quantity;
+      const meterRate = 60;
+
+      const totalPrice = parseFloat((totalSquareMeters * meterRate).toFixed(2));
+      const unitPrice = quantity > 0 ? totalPrice / quantity : 0;
+
+      currentCalculatedData = {
+        name: `مقاس (${width}×${height} سم)`,
+        qty: quantity,
+        total: totalPrice,
+        unit: unitPrice,
+        note: "شامل الضريبة"
+      };
+
+      document.getElementById('qtyDisplay').innerText = quantity.toLocaleString() + ' حبة';
+      document.getElementById('unitPriceDisplay').innerText = unitPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال (شامل الضريبة)';
+    }
+
+    function calculateBannerPrice() {
+      const width = parseFloat(document.getElementById('bannerWidth').value) || 0;
+      const height = parseFloat(document.getElementById('bannerHeight').value) || 0;
+
+      if (width <= 0 || height <= 0) {
+        document.getElementById('qtyDisplay').innerText = "1 بنر";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const squareMeters = (width * height) / 10000;
+      let ratePerMeter = 60;
+
+      let extrasDescription = [];
+      if (document.getElementById('addIronFrame').checked) {
+        ratePerMeter += 50;
+        extrasDescription.push("مع فريم حديد");
+      }
+      if (document.getElementById('addColumn').checked) {
+        ratePerMeter += 50;
+        extrasDescription.push("مع عمود");
+      }
+      if (document.getElementById('addInstallation').checked) {
+        extrasDescription.push("مع تركيب");
+      }
+
+      const totalPrice = parseFloat((squareMeters * ratePerMeter).toFixed(2));
+
+      currentCalculatedData = {
+        name: `مقاس (${width}×${height} سم) [المساحة: ${squareMeters.toFixed(2)} م²] ${extrasDescription.length > 0 ? '- الإضافات: ' + extrasDescription.join(', ') : ''}`,
+        qty: 1,
+        total: totalPrice,
+        unit: totalPrice,
+        note: "شامل الضريبة"
+      };
+
+      document.getElementById('qtyDisplay').innerText = '1 بنر (' + squareMeters.toFixed(2) + ' متر مربع)';
+      document.getElementById('unitPriceDisplay').innerText = totalPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال';
+    }
+
+    function calculateLetterBoardPrice() {
+      const width = parseFloat(document.getElementById('letterBoardWidth').value) || 0;
+      if (width <= 0) {
+        document.getElementById('qtyDisplay').innerText = "0 لوحة";
+        document.getElementById('unitPriceDisplay').innerText = "0.00 ريال";
+        document.getElementById('totalPriceDisplay').innerText = "0.00 ريال";
+        return;
+      }
+
+      const billedWidth = Math.max(width, 0.5);
+      const ratePerMeter = 500;
+      const totalPrice = parseFloat((billedWidth * ratePerMeter).toFixed(2));
+
+      currentCalculatedData = {
+        name: `لوحة حروف (العرض: ${width} متر)`,
+        qty: 1,
+        total: totalPrice,
+        unit: totalPrice,
+        note: "شامل التركيب والضريبة وضمان 6 أشهر"
+      };
+
+      document.getElementById('qtyDisplay').innerText = '1 لوحة';
+      document.getElementById('unitPriceDisplay').innerText = totalPrice.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = totalPrice.toLocaleString() + ' ريال (شامل التركيب وضمان 6 أشهر)';
+    }
+
+    function updatePrice() {
+      const select = document.getElementById('sizeSelect');
+      const selectedIndex = select.value;
+      const groupData = currentCategoryGroup === 'stickers' && currentCategoryKey === 'uv' ? productsData.stickers.uv : productsData[currentCategoryGroup][currentCategoryKey];
+      const selectedOption = groupData.options[selectedIndex];
+
+      document.getElementById('qtyDisplay').innerText = selectedOption.qty.toLocaleString() + ' حبة';
+      document.getElementById('unitPriceDisplay').innerText = selectedOption.unit.toFixed(2) + ' ريال';
+      document.getElementById('totalPriceDisplay').innerText = selectedOption.total.toLocaleString() + ' ريال (' + selectedOption.note + ')';
+    }
+
+    function sendToWhatsApp() {
+      const phoneNumber = "966555787068";
+      let selectedOption = currentCalculatedData;
+      let categoryTitle = "";
+
+      if (currentCategoryGroup === 'acrylic') {
+        categoryTitle = "لوحات وشاشات أكرليك";
+      } else if (currentCategoryGroup === 'foam') {
+        categoryTitle = "طباعة وقص فلين";
+      } else if (currentCategoryGroup === 'id_cards') {
+        categoryTitle = "بطاقات وعروض إي دي";
+      } else if (currentCategoryGroup === 'stickers' && currentCategoryKey === 'cut') {
+        categoryTitle = "استيكرات قص (مقصومة)";
+      } else if (currentCategoryGroup === 'stickers' && currentCategoryKey === 'uncut') {
+        categoryTitle = "استيكرات بدون قص";
+      } else if (currentCategoryGroup === 'stickers' && currentCategoryKey === 'uv') {
+        categoryTitle = "استيكرات يوفي (UV DTF)";
+        const select = document.getElementById('sizeSelect');
+        selectedOption = productsData.stickers.uv.options[select.value];
+      } else if (currentCategoryGroup === 'banners' && currentCategoryKey === 'with_iron') {
+        categoryTitle = "بنر";
+      } else if (currentCategoryGroup === 'letterboards' && currentCategoryKey === 'main') {
+        categoryTitle = "لوحة حروف";
+      } else if (currentCategoryGroup === 'cups') {
+        categoryTitle = productsData.cups[currentCategoryKey].title;
+      } else if (currentCategoryGroup && currentCategoryKey && productsData[currentCategoryGroup] && productsData[currentCategoryGroup][currentCategoryKey]) {
+        const select = document.getElementById('sizeSelect');
+        const selectedIndex = select ? select.value : 0;
+        selectedOption = productsData[currentCategoryGroup][currentCategoryKey].options[selectedIndex];
+        categoryTitle = productsData[currentCategoryGroup][currentCategoryKey].title;
+      }
+
+      const message = `مرحباً، أود طلب الصنف التالي:\n` +
+                      `📌 القسم: ${categoryTitle}\n` +
+                      `📏 التفاصيل/المقاس: ${selectedOption.name}\n` +
+                      `🔢 الكمية: ${selectedOption.qty} حبة\n` +
+                      `💰 السعر الإجمالي: ${selectedOption.total} ريال (${selectedOption.note || ''})`;
+
+      const encodedMessage = encodeURIComponent(message);
+      window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+    }
+  </script>
+</body>
+</html>
